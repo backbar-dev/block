@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# init.sh with --cms yes: the site's README still describes /admin.
+set -e
+mkdir -p .no-gh && printf '#!/bin/sh\nexit 1\n' > .no-gh/gh && chmod +x .no-gh/gh
+PATH="$PWD/.no-gh:$PATH" bash scripts/init.sh --slug rota-guide --host @ \
+  --title "Rota guide" --domain example.org --owner example-org --repo rota-guide \
+  --codeowner example-person --access public --cms yes --yes
+rm -rf .no-gh
+test -d static/admin
+grep -q '^# Rota guide$' README.md
+grep -qF 'open `/admin` on the site and sign in' README.md
+grep -qFx 'baseURL = "https://example.org/"' hugo.toml
+grep -qFx 'site_url: https://example.org' static/admin/config.yml
+grep -qFx 'display_url: https://example.org' static/admin/config.yml
+snippet=$(python3 scripts/site.py snippet)
+grep -qFx '{$DOMAIN} {' <<< "$snippet"
+grep -qF 'ALLOWED_ORIGINS  add https://example.org' <<< "$snippet"
+grep -qF 'Point DNS for example.org at the server' <<< "$snippet"
+python3 - <<'PYTHON'
+import runpy
+
+site = runpy.run_path("scripts/site.py")
+config = site["load_site"]()
+assert config["host"] == "@"
+assert site["resolve"](config, "index.html", "https://example.org/guide/") == "/guide/"
+assert site["resolve"](config, "index.html", "https://other.example.org/guide/") is None
+for host in ("@.example", "two.labels", "*", "https://example.org"):
+    assert any("'host'" in p for p in site["check_site"]({**config, "host": host})), host
+PYTHON

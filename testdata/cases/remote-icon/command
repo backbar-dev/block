@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Build alone, without the validation that would otherwise stop first. Not
+# quiet, so that the shortcode's error is printed.
+set -e
+"$HUGO" --environment production --destination "$CHECK_DIR" --cleanDestinationDir

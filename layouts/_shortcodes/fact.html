@@ -1,0 +1,9 @@
+{{- /* One fact inside {{< facts >}}: icon (a name from the theme's icon set,
+  such as clock, phone, calendar or information-circle), label, and the
+  fact itself as the inner text, rendered as Markdown. The fact stores its
+  HTML on the facts shortcode, which shows it. */ -}}
+{{- $icon := index hugo.Data.icons (.Get "icon" | default "information-circle") -}}
+{{- $html := partial "hb/fact.html" (dict "icon" $icon "label" (.Get "label") "content" (.Inner | .Page.RenderString)) -}}
+{{- with .Parent -}}
+  {{- .Store.Set "hb-facts" ((.Store.Get "hb-facts" | default slice) | append $html) -}}
+{{- end -}}

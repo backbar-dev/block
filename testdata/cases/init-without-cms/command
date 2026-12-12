@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# init.sh with --cms no: the site's README no longer describes /admin.
+set -e
+# A gh that answers nothing, so that init.sh asks GitHub no questions.
+mkdir -p .no-gh && printf '#!/bin/sh\nexit 1\n' > .no-gh/gh && chmod +x .no-gh/gh
+PATH="$PWD/.no-gh:$PATH" bash scripts/init.sh --slug rota-guide --host rota \
+  --title "Rota guide" --domain example.org --owner example-org --repo rota-guide \
+  --codeowner example-person --access public --cms no --yes
+rm -rf .no-gh
+test ! -e static/admin
+grep -q '^# Rota guide$' README.md
+! grep -q '/admin' README.md
+! grep -q 'In the browser' README.md
+grep -qF 'Open this repository with your assistant, which follows `AGENTS.md`, and' README.md
+grep -qFx 'baseURL = "https://rota.example.org/"' hugo.toml
+snippet=$(python3 scripts/site.py snippet)
+grep -qFx 'rota.{$DOMAIN} {' <<< "$snippet"
+grep -qF 'Point DNS for rota.example.org at the server' <<< "$snippet"

@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Every access value shows its member label, and no access label says Staff.
+set -e
+make --no-print-directory check CHECK_DIR="$CHECK_DIR" HUGO="$HUGO" >/dev/null
+for l in 'Open to everyone' 'Members sign in' 'Members sign in each time' 'Members, or an access card'; do
+  grep -rqF ">$l<" "$CHECK_DIR" || { echo "missing label: $l"; exit 1; }
+done
+if grep -rqE 'hb-chip-[a-z]+">Staff' "$CHECK_DIR"; then echo "a staff label is still shown"; exit 1; fi
+echo PASS
