@@ -25,3 +25,23 @@ cannot see the repository's Git data, so turn Git info off:
       build --quiet --noBuildLock -b http://127.0.0.1:8799/ -d /out
 
 They need Python with `playwright` and a local Chrome.
+
+## Keyboard navigation on a new site
+
+From a clean template commit, use a new directory. The fixture runs the
+site initializer and adds the example Guidelines section. The browser
+reads only the built files and needs Playwright with Chromium installed.
+
+    bash testdata/browser/menu-site.sh /tmp/new-menu-site
+    python3 testdata/browser/test_menu.py /tmp/new-menu-site/public
+
+At 320 and 900 pixels, open Menu with Enter and tab to Guidelines.
+At 901 and 1280 pixels, reach Guidelines in the sidebar. Enter must open
+the section with scripting disabled, with the Handbook script missing,
+and with the script loaded normally or after focus reaches the link.
+If focus has already left the menu, startup must leave the drawer closed.
+
+New sites enable `nativeMenu = true` in the `[params]` table of
+`hugo.toml`. To adopt the same behaviour on an existing site with the
+updated template, set that key and rebuild. Leaving it unset preserves
+the original version 1 output.

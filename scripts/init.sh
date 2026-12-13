@@ -159,6 +159,9 @@ rm -rf testdata .github/workflows/template-selftest.yml STRINGS.md
 git rm -rq content/guidelines content/staff
 rm -rf content/guidelines content/staff
 perl -0pi -e 's/^[ \t]*# >>> example.*?# <<< example\n//gms' hugo.toml static/admin/config.yml
+# New sites get native phone navigation. Existing version 1 sites keep
+# their original output until they select nativeMenu in [params].
+perl -pi -e 's/^\[params\]$/[params]\n  nativeMenu = true/' hugo.toml
 export TITLE="$title"
 perl -pi -e 's/^  description = .*$/  description = "$ENV{TITLE}"/' hugo.toml
 
