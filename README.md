@@ -5,7 +5,7 @@ the starting point for a static site. Backbar is a platform that lets small orga
 [How it fits together](https://github.com/backbar-dev/machine/blob/main/design-docs/how-it-fits-together.md) describes the whole platform. A site made from Block
 belongs to the Backbar instance that serves it.
 
-The original template was published as `vps-static-site-template`.
+The original template was published as `backbar-dev/block`.
 
 Block is a starting point for a static website on a Backbar server: Hugo with
 the Hextra theme, an optional in-browser content editor, and a declaration
