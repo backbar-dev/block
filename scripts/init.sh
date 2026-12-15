@@ -45,7 +45,7 @@ finish() {
 preflight() {
   make -s hugo-version || exit 1
   python3 -c 'import yaml' 2>/dev/null \
-    || { echo "init.sh: Python 3 with PyYAML is needed: python3 -m pip install pyyaml" >&2; exit 1; }
+    || { echo "init.sh: Run mise run setup to install PyYAML, then run mise exec -- scripts/init.sh." >&2; exit 1; }
 }
 
 if [[ ! -f site.yaml ]]; then
@@ -159,6 +159,9 @@ rm -rf testdata .github/workflows/template-selftest.yml STRINGS.md
 git rm -rq content/guidelines content/staff
 rm -rf content/guidelines content/staff
 perl -0pi -e 's/^[ \t]*# >>> example.*?# <<< example\n//gms' hugo.toml static/admin/config.yml
+# New sites get native phone navigation. Existing version 1 sites keep
+# their original output until they select nativeMenu in [params].
+perl -pi -e 's/^\[params\]$/[params]\n  nativeMenu = true/' hugo.toml
 export TITLE="$title"
 perl -pi -e 's/^  description = .*$/  description = "$ENV{TITLE}"/' hugo.toml
 

@@ -1,15 +1,16 @@
 # Starter site
 
-This site is built from
-[Block](https://github.com/backbar-dev/block)
-and served by the department's server. `site.yaml` records its address and
-who may read each part of it.
+This site uses [Block](https://github.com/backbar-dev/block).
+`site.yaml` records its intended address and who may read each section.
+Run `make serve` for a local preview. Before publishing, check the
+[hosting requirements](docs/DEPLOYING.md#before-you-start) with the
+server owner.
 
 ## Editing
 
-- **In the browser:** open `/admin` on the site and sign in. Changes are
-  saved to this repository in your name, and the site is rebuilt within a
-  minute or two.
+- **In the browser:** once the server owner has connected the editor,
+  open `/admin` on the site and sign in. The editor saves changes to this
+  repository in your name.
 - **With an assistant:** open this repository with your assistant, which
   follows `AGENTS.md`. Run `make check` before every commit.
 

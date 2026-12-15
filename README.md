@@ -5,12 +5,12 @@ the starting point for a static site. Backbar is a platform that lets small orga
 [How it fits together](https://github.com/backbar-dev/machine/blob/main/design-docs/how-it-fits-together.md) describes the whole platform. A site made from Block
 belongs to the Backbar instance that serves it.
 
-The original template was published as `vps-static-site-template`.
+The original template was published as `backbar-dev/block`.
 
-Block is a starting point for a static website on a Backbar server: Hugo with
-the Hextra theme, an optional in-browser content editor, and a declaration
-of who may read each part of the site that the server enforces. The server's
-orchestrator builds the site on every push, and Caddy serves it.
+Block uses Hugo and the Hextra theme. You can write and preview pages
+locally. For automatic builds on push, your server needs a site builder.
+Before choosing the optional browser editor, ask the server owner whether
+they also run the editor service. See [hosting requirements](docs/DEPLOYING.md#before-you-start).
 
 The template is meant to be safe to build on with an AI assistant.
 `AGENTS.md` sets out the rules in the form an assistant follows, including
@@ -21,6 +21,8 @@ show a page to readers wider than its own.
 Before you start, read `docs/DECISIONS.md`. It sets out the seven decisions
 that decide who can read the site, with what each choice means, and the
 assistant goes through them with you.
+
+Read the [Backbar engineering handbook](https://github.com/backbar-dev/engineering) for the shared workflow. With [Induction](https://github.com/backbar-dev/cli) installed, run `backbar guide block` and `backbar guide engineering`.
 
 ## What the template gives you
 
@@ -55,27 +57,38 @@ assistant goes through them with you.
 
 ## Starting a site
 
-You need Git, Hugo (at the version in `.hugo-version`), Python 3 with PyYAML (`python3 -m pip install pyyaml`),
-`make`, and a GitHub account in the organisation that holds the server's sites.
+You need Git, Make, Perl and a GitHub account in the organisation that
+holds the server's sites. [mise](https://mise.jdx.dev/) can install the
+versions of Hugo and Python this site uses. It keeps PyYAML in a virtual
+environment in the project folder.
 
 1. On GitHub, choose **Use this template**, then **Create a new
    repository** in the organisation that holds the server's sites. A private repository
    suits most sites.
-2. Clone the repository and run `scripts/init.sh` from its root. The script
+2. Clone the repository. In its root, review `mise.toml`, then run
+   `mise trust`, `mise install` and `mise run setup`. The last command installs
+   PyYAML and checks the tools. If you already have the matching tools,
+   run `make doctor` instead.
+3. Run `mise exec -- scripts/init.sh`. If your shell already uses the
+   project's tools, run `scripts/init.sh` directly. The script
    asks for the site's name, address and owner, removes the content editor
    and its part of the README if you do not want it, replaces the example
    pages, and runs the checks.
-3. Commit the result and push.
-4. Open the repository with your assistant and describe the site. The
+4. Commit the result and push.
+5. Open the repository with your assistant and describe the site. The
    assistant asks who reads each section before it writes anything, and
    records the answers in `site.yaml`.
-5. When the site is ready, follow `docs/DEPLOYING.md`. Run `make snippet`
+6. When the site is ready, follow `docs/DEPLOYING.md`. Run `make snippet`
    and send the output to the server owner, who adds the site to the server.
 
 ## Everyday commands
 
+If mise is not active in your shell, put `mise exec --` before each
+command, for example `mise exec -- make serve`.
+
 | Command | What it does |
 |---|---|
+| `make doctor` | Checks the local tools without installing anything. It saves the results in `doctor.json` and exits with 1 if a check fails. |
 | `make serve` | Shows the site at http://localhost:1313 and rebuilds it as you edit. |
 | `make check` | Validates the site settings, builds the site and checks for leaks. Run it before every commit. CI also scans Git history for secrets. |
 | `make access` | Rewrites the settings that follow from `site.yaml`. |

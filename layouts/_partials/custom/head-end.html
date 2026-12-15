@@ -27,6 +27,7 @@
 {{- $parts := slice $packCss $classCss (resources.Get "brands/status/status.css") (resources.Get "css/handbook.css") -}}
 {{- /* A version 2 pack's type, scale, corners and material, after the layout so that they win. */ -}}
 {{- if $brand.v2 }}{{ $parts = $parts | append (resources.Get "css/brand-v2.css") }}{{ end -}}
+{{- if site.Params.nativeMenu }}{{ $parts = $parts | append (resources.Get "css/native-menu.css") }}{{ end -}}
 {{- $styles := $parts | resources.Concat "css/handbook.css" -}}
 {{- if hugo.IsProduction }}{{ $styles = $styles | minify | fingerprint }}{{ end -}}
 {{- if or $brand.info.heading_font $brand.v2 }}

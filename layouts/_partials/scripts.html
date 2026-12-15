@@ -23,5 +23,8 @@
     <script defer src="{{ $jsSearch.RelPermalink }}"{{ with $jsSearch.Data.Integrity }} integrity="{{ . }}"{{ end }}></script>
 {{- end -}}
 {{- $hb := resources.Get "js/handbook.js" -}}
+{{- if site.Params.nativeMenu -}}
+  {{- $hb = slice $hb (resources.Get "js/native-menu.js") | resources.Concat "js/handbook.js" -}}
+{{- end -}}
 {{- if hugo.IsProduction }}{{ $hb = $hb | minify | fingerprint }}{{ end }}
 <script defer src="{{ $hb.RelPermalink }}"{{ with $hb.Data.Integrity }} integrity="{{ . }}"{{ end }}></script>
