@@ -22,6 +22,8 @@ Before you start, read `docs/DECISIONS.md`. It sets out the seven decisions
 that decide who can read the site, with what each choice means, and the
 assistant goes through them with you.
 
+Read the [Backbar engineering handbook](https://github.com/backbar-dev/engineering) for the shared workflow. With [Induction](https://github.com/backbar-dev/cli) installed, run `backbar guide block` and `backbar guide engineering`.
+
 ## What the template gives you
 
 - **Access declared in one file.** `site.yaml` says whether the site is
