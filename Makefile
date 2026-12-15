@@ -6,7 +6,11 @@ PYTHON ?= python3
 # A build for the checks, kept out of the repository. Hugo empties it first.
 CHECK_DIR ?= $(or $(TMPDIR),/tmp)/site-check-$(notdir $(CURDIR))
 
-.PHONY: serve build access check snippet brands hugo-version
+.PHONY: doctor serve build access check snippet brands hugo-version
+
+## doctor: compare local tools with the versions used for setup.
+doctor:
+	@HUGO="$(HUGO)" PYTHON="$(PYTHON)" bash scripts/doctor.sh
 
 ## serve: preview the site at http://localhost:1313, rebuilt as you edit.
 serve: hugo-version
@@ -41,7 +45,7 @@ brands: access
 hugo-version:
 	@want="$$(tr -d '[:space:]' < .hugo-version)"; \
 	have="$$($(HUGO) version 2>/dev/null | sed -n 's/^hugo v\([0-9.]*\).*/\1/p')"; \
-	hint="Install Hugo $$want from https://github.com/gohugoio/hugo/releases/tag/v$$want (on a Mac, the hugo_$${want}_darwin-universal.pkg download; Homebrew installs whichever version is newest), or run make with HUGO=/path/to/hugo."; \
+	hint="Run mise run setup and use mise exec -- make check. Alternatively, install Hugo $$want from https://github.com/gohugoio/hugo/releases/tag/v$$want (on a Mac, the hugo_$${want}_darwin-universal.pkg download; Homebrew installs whichever version is newest), or run make with HUGO=/path/to/hugo."; \
 	if [ -z "$$have" ]; then echo "Hugo is not installed. $$hint" >&2; exit 1; fi; \
 	older="$$(printf '%s\n%s\n' "$$have" "$$want" | awk -F. '{ printf "%05d%05d%05d %s\n", $$1, $$2, $$3, $$0 }' | sort | head -n1 | cut -d' ' -f2)"; \
 	if [ "$$have" != "$$want" ] && [ "$$older" = "$$have" ]; then echo "Hugo $$have is older than $$want, which the server builds with, and an older Hugo fails on the theme with errors that look like template faults, so do not edit the layouts to fix them. $$hint" >&2; exit 1; fi; \

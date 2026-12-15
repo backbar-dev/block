@@ -44,7 +44,7 @@ template's weekly self-test fails when the two differ.
   check its integrity hash against the registry's, copy the file named
   above, and record the new version and SHA-256 here. For Decap, copy
   `dist/decap-cms.js.LICENSE.txt` too.
-- **Hugo:** change `.hugo-version` and the checksum in
+- **Hugo:** change `.hugo-version`, the Hugo pin in `mise.toml` and the checksum in
   `scripts/install-tools.sh` together, once the orchestrator runs the new
   version.
 
