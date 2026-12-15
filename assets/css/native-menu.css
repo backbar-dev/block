@@ -1,0 +1,15 @@
+/* The native disclosure works while the script loads or if it never arrives. */
+.hb-basic-menu, .hb-basic-menu .hb-menu-head,
+html:not(.hb-interactive) :is(.hb-menu-button, .hb-header-search, .hb-search) {
+  display: none;
+}
+html:not(.hb-interactive) .hb-header { position: static; }
+@media screen and (max-width: 900px) {
+  .hb-basic-menu {
+    display: block; overflow-wrap: anywhere; padding: 0 var(--space-4);
+    background: var(--brand-surface); border-bottom: 1px solid var(--brand-rule);
+  }
+  .hb-basic-menu summary { padding: var(--space-3) 0; cursor: pointer; font-weight: 700; }
+  .hb-basic-menu .hb-chip, .hb-menu .hb-chip { white-space: normal; overflow-wrap: anywhere; }
+  .hb-basic-menu .hb-sections { padding-bottom: var(--space-4); }
+}

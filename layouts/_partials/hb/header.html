@@ -14,7 +14,13 @@
   <div class="hb-line" aria-hidden="true"></div>
 </header>
 <div class="hb-backdrop" hidden></div>
+{{ if site.Params.nativeMenu -}}
+<details class="hb-basic-menu">
+  <summary>Menu</summary>
+  <nav id="hb-menu" aria-label="Site">
+{{- else -}}
 <nav id="hb-menu" class="hb-menu" aria-label="Site" hidden>
+{{- end }}
   <div class="hb-menu-head">
     <p class="hb-menu-title">{{ site.Title }}</p>
     <button class="hb-menu-close" type="button">Close</button>
@@ -25,4 +31,5 @@
     <ul></ul>
   </div>
   {{ partial "hb/sections.html" (dict "page" . "id" "menu") }}
-</nav>
+</nav>{{ if site.Params.nativeMenu }}
+</details>{{ end }}
