@@ -1,0 +1,19 @@
+set -eu
+export HUGO=./fake-hugo PYTHON=./fake-python
+make doctor
+python3 - <<'PY'
+import json
+report = json.load(open("doctor.json"))
+assert report["schema"] == "backbar.doctor/1"
+assert report["outcome"] == "ok"
+PY
+echo 0.0.1 >.hugo-version
+if make doctor PYTHON=./missing; then exit 1; fi
+python3 - <<'PY'
+import json
+report = json.load(open("doctor.json"))
+assert report["outcome"] == "fail"
+issues = {c["id"]: c["problem"] for c in report["checks"] if c["status"] == "fail"}
+assert issues == {"hugo": "wrong_version", "hugo_pins": "wrong_version",
+                  "python": "missing", "pyyaml": "missing"}, issues
+PY
