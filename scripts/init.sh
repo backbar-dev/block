@@ -45,7 +45,7 @@ finish() {
 preflight() {
   make -s hugo-version || exit 1
   python3 -c 'import yaml' 2>/dev/null \
-    || { echo "init.sh: Python 3 with PyYAML is needed: python3 -m pip install pyyaml" >&2; exit 1; }
+    || { echo "init.sh: Run mise run setup to install PyYAML, then run mise exec -- scripts/init.sh." >&2; exit 1; }
 }
 
 if [[ ! -f site.yaml ]]; then

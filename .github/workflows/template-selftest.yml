@@ -30,7 +30,7 @@ jobs:
           python-version: "3.13"
       - name: Install PyYAML, Hugo and gitleaks
         run: |
-          pip install pyyaml==6.0.3
+          pip install -r requirements.txt
           scripts/install-tools.sh "$RUNNER_TEMP/tools"
       - name: The template's Hugo matches the server's
         run: |
