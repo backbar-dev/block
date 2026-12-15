@@ -7,10 +7,10 @@ belongs to the Backbar instance that serves it.
 
 The original template was published as `backbar-dev/block`.
 
-Block is a starting point for a static website on a Backbar server: Hugo with
-the Hextra theme, an optional in-browser content editor, and a declaration
-of who may read each part of the site that the server enforces. The server's
-orchestrator builds the site on every push, and Caddy serves it.
+Block uses Hugo and the Hextra theme. You can write and preview pages
+locally. For automatic builds on push, your server needs a site builder.
+Before choosing the optional browser editor, ask the server owner whether
+they also run the editor service. See [hosting requirements](docs/DEPLOYING.md#before-you-start).
 
 The template is meant to be safe to build on with an AI assistant.
 `AGENTS.md` sets out the rules in the form an assistant follows, including

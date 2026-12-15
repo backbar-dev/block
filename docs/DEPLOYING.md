@@ -1,7 +1,21 @@
 # Putting the site on the server
 
-The site's author prepares the repository, and the server owner adds the
-site to the server. The site is live once both halves are done.
+## Before you start
+
+You can preview a site on your computer with `make serve` and check it
+with `make check` while you arrange hosting.
+
+Ask the server owner whether the server builds Block sites on push.
+If you want to edit pages in the browser, ask whether the server also
+provides the content editor service. A fresh Theatre checkout includes
+neither `apps/orchestrator` (the site builder) nor `apps/cms-auth`
+(the editor broker).
+
+If the server has no editor service, choose “no” when setup asks about
+browser editing. You can still edit pages in the repository. If the site
+builder is missing, stop before the server steps and agree on a hosting
+plan with the server owner. `make snippet` only prints configuration.
+It leaves the server unchanged.
 
 ## The author
 
@@ -21,9 +35,8 @@ site to the server. The site is live once both halves are done.
 `make snippet` prints each value and command below for this site. In the
 server repo:
 
-1. If the server has no `apps/orchestrator/orchestrator.caddy` yet, the site
-   builder is switched off. Switch it on with this site, as
-   `apps/orchestrator/README.md` in the server repo describes. The site
+1. Check that the site builder is enabled. If it is installed but switched
+   off, follow its `apps/orchestrator/README.md` to enable it. The site
    block imports the `error_pages` snippet that `orchestrator.caddy`
    defines, and Caddy will not start without it.
 2. Add the site's entry to `apps/orchestrator/sites.yaml`. If the site's
