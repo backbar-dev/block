@@ -2,9 +2,7 @@ name: CI
 on:
   push:
     branches: [main]
-    paths-ignore: ["docs/**", "template-docs/**", "README.md", "VENDOR.md"]
   pull_request:
-    paths-ignore: ["docs/**", "template-docs/**", "README.md", "VENDOR.md"]
 
 permissions: {}
 
@@ -28,7 +26,7 @@ jobs:
           python-version: "3.13"
       - name: Install PyYAML, Hugo and gitleaks
         run: |
-          pip install pyyaml==6.0.3
+          pip install -r requirements.txt
           scripts/install-tools.sh "$RUNNER_TEMP/tools"
       - name: Check site.yaml, build the site and look for leaks
         run: make check HUGO="$RUNNER_TEMP/tools/hugo"
