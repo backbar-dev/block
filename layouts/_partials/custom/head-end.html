@@ -25,6 +25,7 @@
 {{- range $i, $c := $brand.colours }}{{ $classes = print $classes ".hb-c" $i "{--hb-colour:" $c "}" }}{{ end -}}
 {{- $classCss := resources.FromString (print "css/brand-" $brand.name "-sections.css") $classes -}}
 {{- $parts := slice $packCss $classCss (resources.Get "brands/status/status.css") (resources.Get "css/handbook.css") -}}
+{{- if or $brand.v2 site.Params.nativeMenu }}{{ $parts = $parts | append (resources.Get "css/reflow.css") }}{{ end -}}
 {{- /* A version 2 pack's type, scale, corners and material, after the layout so that they win. */ -}}
 {{- if $brand.v2 }}{{ $parts = $parts | append (resources.Get "css/brand-v2.css") }}{{ end -}}
 {{- if site.Params.nativeMenu }}{{ $parts = $parts | append (resources.Get "css/native-menu.css") }}{{ end -}}

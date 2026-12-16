@@ -1,4 +1,4 @@
-"""Run with python3 testdata/browser/test_reflow.py http://localhost:1313."""
+"""Enable nativeMenu in the preview, then run python3 testdata/browser/test_reflow.py http://localhost:1313."""
 import sys
 
 from playwright.sync_api import sync_playwright
