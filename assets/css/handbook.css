@@ -55,6 +55,7 @@ body.hb {
   font: var(--text-body)/1.7 var(--brand-font-body);
   -webkit-font-smoothing: antialiased;
 }
+.hb { overflow-wrap: anywhere; }
 .hb h1, .hb h2, .hb h3, .hb h4 { font-family: var(--brand-font-heading); color: var(--brand-ink); }
 .hb a { color: var(--brand-accent); }
 /* One focus ring everywhere: ink inside the highlight. The highlight alone
@@ -115,7 +116,7 @@ body.hb {
 .hb-results p { grid-template-columns: 1fr; color: var(--brand-muted); }
 
 /* Access labels ------------------------------------------------------------ */
-.hb-chip { display: inline-block; padding: 0 var(--space-2); border-radius: var(--radius-s); font-size: var(--text-sm); font-weight: 700; line-height: 1.6; white-space: nowrap; }
+.hb-chip { display: inline-block; padding: 0 var(--space-2); border-radius: var(--radius-s); font-size: var(--text-sm); font-weight: 700; line-height: 1.6; max-width: 100%; box-sizing: border-box; }
 .hb-chip-public { background: var(--status-ok-tint); color: var(--status-ok-ink); }
 .hb-chip-staff, .hb-chip-person { background: var(--brand-accent-tint); color: var(--brand-accent-tint-ink); }
 .hb-chip-person { box-shadow: inset 0 0 0 1px var(--brand-accent-tint-ink); }
@@ -164,8 +165,8 @@ h2:hover > .hb-anchor, h3:hover > .hb-anchor, .hb-anchor:focus-visible { opacity
 
 .hb-facts { margin: 0 0 var(--space-6); padding: var(--space-5); border-radius: var(--radius-l); background: var(--brand-accent-tint); }
 .hb-facts h2 { margin: 0 0 var(--space-4) !important; font-size: var(--text-lg) !important; }
-.hb-facts dl { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: var(--space-5); }
-.hb-fact { display: grid; grid-template-columns: 44px 1fr; grid-template-rows: auto 1fr; gap: 2px var(--space-3); align-items: start; }
+.hb-facts dl { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr)); gap: var(--space-5); }
+.hb-fact { display: grid; grid-template-columns: 44px minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 2px var(--space-3); align-items: start; }
 .hb-fact-icon { grid-row: span 2; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: var(--radius-m); background: var(--brand-surface); color: var(--brand-accent); }
 .hb-fact-icon svg { width: 24px; height: 24px; }
 .hb-fact dt { font-size: var(--text-sm); font-weight: 700; color: var(--brand-accent-tint-ink); }
@@ -183,19 +184,17 @@ h2:hover > .hb-anchor, h3:hover > .hb-anchor, .hb-anchor:focus-visible { opacity
 /* Cards link to a section or a page. The section's colour is the swatch
    beside the title, as in the section menu; the card itself stays plain,
    and its edge darkens under the pointer. */
-.hb-cards, .hb-section-cards { list-style: none; margin: var(--space-5) 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: var(--space-4); }
-.hb-card a, .hb-section-card > a { display: flex; flex-direction: column; gap: var(--space-1); height: 100%; box-sizing: border-box; padding: var(--space-4) var(--space-5); border: 1px solid var(--brand-rule); border-radius: var(--hb-radius); background: var(--brand-surface); color: var(--brand-ink) !important; text-decoration: none; transition: border-color var(--hb-motion) ease; }
-.hb-card a:hover, .hb-section-card > a:hover { border-color: var(--brand-ink); }
+.hb-cards, .hb-section-cards { list-style: none; margin: var(--space-5) 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr)); gap: var(--space-4); }
+.hb-card a, .hb-section-card { display: flex; flex-direction: column; gap: var(--space-1); height: 100%; box-sizing: border-box; padding: var(--space-4) var(--space-5); border: 1px solid var(--brand-rule); border-radius: var(--hb-radius); background: var(--brand-surface); color: var(--brand-ink) !important; text-decoration: none; transition: border-color var(--hb-motion) ease; }
+.hb-card a:hover, .hb-section-card:hover { border-color: var(--brand-ink); }
 .hb-card a:hover .hb-card-title, .hb-section-card > a:hover .hb-card-title { text-decoration: underline; text-underline-offset: 3px; }
 .hb-card-title { display: flex; align-items: baseline; gap: var(--space-2); font: 800 var(--text-lg)/1.25 var(--brand-font-heading); }
 .hb-card-title::before { content: ""; flex: 0 0 auto; width: 12px; height: 12px; border-radius: 3px; background: var(--hb-colour, var(--brand-accent)); }
 .hb-card-text { color: var(--brand-muted); font-size: var(--text-sm); line-height: 1.5; }
 .hb-section-card { position: relative; }
-.hb-section-card > a { padding-bottom: 52px; }
-.hb-section-card .hb-chip { position: absolute; left: var(--space-5); bottom: var(--space-4); }
-.hb-section-card .hb-saved { position: absolute; right: var(--space-5); bottom: var(--space-4); }
-.hb-section-cards--unlabelled .hb-section-card > a { padding-bottom: var(--space-4); }
-.hb-section-cards--saved-mark .hb-section-card > a { padding-bottom: 44px; }
+.hb-section-card > a { display: flex; flex-direction: column; gap: var(--space-1); flex: 1; color: inherit !important; text-decoration: none; }
+.hb-section-card > a::after { content: ""; position: absolute; inset: 0; }
+.hb-section-card .hb-chip { align-self: flex-start; }
 
 /* Home ---------------------------------------------------------------------- */
 .hb-hero { background: var(--brand-hero-wash), var(--brand-ground); }
@@ -248,7 +247,13 @@ h2:hover > .hb-anchor, h3:hover > .hb-anchor, .hb-anchor:focus-visible { opacity
 
 @media (max-width: 900px) {
   :root { --hb-header-h: 56px; }
-  .hb-header-inner { padding: var(--space-2) var(--space-4); }
+  .hb-header-inner { padding: var(--space-2) var(--space-4); container-type: inline-size; gap: var(--space-2); }
+  @container (width < 17rem) {
+    .hb-home img { display: none; }
+    .hb-home { font-size: var(--text-body); }
+    .hb-menu-button { padding-inline: var(--space-2); }
+  }
+  .hb-menu-button, .hb-menu-close { flex-shrink: 0; }
   .hb-header-search, .hb-side { display: none; }
   .hb-menu-button { display: inline-block; }
   .hb-shell { padding: var(--space-4) var(--space-3) var(--space-8); display: block; }
