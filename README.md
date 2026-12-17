@@ -13,16 +13,14 @@ Before choosing the optional browser editor, ask the server owner whether
 they also run the editor service. See [hosting requirements](docs/DEPLOYING.md#before-you-start).
 
 The template is meant to be safe to build on with an AI assistant.
-`AGENTS.md` sets out the rules in the form an assistant follows, including
+[AGENTS.md](AGENTS.md) sets out the rules in the form an assistant follows, including
 the questions it asks before deciding whether a section is public, protected
 or open to break-glass cards, and `make check` fails on anything that would
 show a page to readers wider than its own.
 
-Before you start, read `docs/DECISIONS.md`. It sets out the seven decisions
+Before you start, read [docs/DECISIONS.md](docs/DECISIONS.md). It sets out the seven decisions
 that decide who can read the site, with what each choice means, and the
 assistant goes through them with you.
-
-Read the [Backbar engineering handbook](https://github.com/backbar-dev/engineering) for the shared workflow. With [Induction](https://github.com/backbar-dev/cli) installed, run `backbar guide block` and `backbar guide engineering`.
 
 ## What the template gives you
 

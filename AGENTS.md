@@ -1,6 +1,8 @@
 # Rules for working on this site
 
-Use the [Backbar engineering handbook](https://github.com/backbar-dev/engineering) for shared practices. If available, run `backbar guide block`. Follow this repository’s checks and release rules.
+Use the [site guide](https://github.com/backbar-dev/engineering#find-the-owner) for a site
+and the [Block entry](https://github.com/backbar-dev/engineering#component-guides) for the template.
+With Induction, run `backbar guide` in the checkout.
 
 This site is built by its Backbar server and served beside other
 sites and apps, some of which hold staff and patient information. A few
