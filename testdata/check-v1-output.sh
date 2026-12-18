@@ -20,18 +20,18 @@
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
-here="$(pwd)"
 work="$(mktemp -d "${TMPDIR:-/tmp}/site-v1.XXXXXX")"
 trap 'rm -rf -- "$work"' EXIT
 HUGO="${HUGO:-hugo}"
 
+source testdata/snapshot.sh "$work/template"
 failed=0
 for variant in neutral example neutral-staff; do
   pack="${variant%%-*}"
   copy="$work/$variant"
   # Hugo uses Git dates for lastmod. Give only the disposable clone the
   # original fixture date, so a new root commit cannot change the expected HTML.
-  git clone -q "$here" "$copy"
+  git clone -q -- "$work/template" "$copy"
   (
     cd "$copy"
     fixture_commit() {
@@ -47,10 +47,6 @@ for variant in neutral example neutral-staff; do
     fixture=$(fixture_commit 2026-12-05T20:30:27+11:00 'HEAD^{tree}' -p "$first")
     git checkout -q --detach "$fixture"
   )
-  # shellcheck disable=SC2016 # the inner shell expands $1 and $2
-  (cd "$here" && git ls-files -z --modified --others --exclude-standard) \
-    | (cd "$here" && xargs -0 -I{} sh -c 'mkdir -p "$1/$(dirname "$2")" && cp "$2" "$1/$2"' _ "$copy" {}) || true
-  (cd "$here" && git ls-files -z --deleted) | (cd "$copy" && xargs -0 rm -f --) || true
   if [[ "$variant" == *-staff ]]; then printf '\nreaders: staff\n' >> "$copy/site.yaml"; fi
   (cd "$copy" && perl -0pi -e 's{(\nbrand:\n  name: )\S+}{$1'"$pack"'}' site.yaml \
     && python3 scripts/site.py access >/dev/null \

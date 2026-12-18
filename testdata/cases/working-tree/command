@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+set -euo pipefail
+export GIT_DIR="$PWD/.git" GIT_WORK_TREE="$PWD" GIT_INDEX_FILE="$PWD/.git/index"
+source testdata/snapshot.sh "$CHECK_DIR"
+[[ -z "${GIT_DIR-}${GIT_WORK_TREE-}${GIT_INDEX_FILE-}" ]]
+for name in "staged file" site.yaml "new file"; do
+  cmp "$name" "$CHECK_DIR/$name"
+done
+test ! -e "$CHECK_DIR/STRINGS.md"
+test -z "$(git -C "$CHECK_DIR" status --porcelain)"
+test "$(git rev-parse HEAD)" = "$(git -C "$CHECK_DIR" rev-parse HEAD^)"
+cmp "staged binary" "$CHECK_DIR/staged binary"
+test ! -e "$CHECK_DIR/doctor.json"
+test "$(readlink "$CHECK_DIR/new link")" = "staged file"
+
+# No part of the copy may fail silently.
+bin="$CHECK_DIR.bin"
+mkdir "$bin"
+export REAL_GIT REAL_TAR
+REAL_GIT=$(command -v git)
+REAL_TAR=$(command -v tar)
+cat >"$bin/git" <<'WRAPPER'
+#!/usr/bin/env bash
+case " $* " in
+  *" $FAIL "*) exit 49 ;;
+esac
+exec "$REAL_GIT" "$@"
+WRAPPER
+cat >"$bin/tar" <<'WRAPPER'
+#!/usr/bin/env bash
+"$REAL_TAR" "$@" || exit $?
+case "$FAIL:$1" in
+  create:-cf|extract:-C) exit 49 ;;
+esac
+WRAPPER
+chmod +x "$bin/git" "$bin/tar"
+for step in clone diff apply ls-files create extract add write-tree 'HEAD^{tree}' commit-tree update-ref; do
+  code=0
+  PATH="$bin:$PATH" FAIL="$step" bash testdata/snapshot.sh "$CHECK_DIR.$step" || code=$?
+  [[ "$code" == 49 ]]
+done

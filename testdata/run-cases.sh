@@ -21,18 +21,14 @@ if [[ ${#cases[@]} -eq 0 ]]; then
   for d in testdata/cases/*/; do cases+=("$(basename "$d")"); done
 fi
 
+source testdata/snapshot.sh "$work/template"
 failed=0
 for name in "${cases[@]}"; do
   dir="$here/testdata/cases/$name"
   [[ -x "$dir/apply.sh" && -f "$dir/expect" ]] || { echo "no such case: $name" >&2; exit 2; }
   copy="$work/$name"
   # A clone keeps the git history that Hugo reads for page dates.
-  git clone -q "$here" "$copy"
-  # Bring in uncommitted changes too, so the cases test the working tree.
-  # shellcheck disable=SC2016 # the inner shell expands $1 and $2
-  (cd "$here" && git ls-files -z --modified --others --exclude-standard) \
-    | (cd "$here" && xargs -0 -I{} sh -c 'mkdir -p "$1/$(dirname "$2")" && cp "$2" "$1/$2"' _ "$copy" {}) || true
-  (cd "$here" && git ls-files -z --deleted) | (cd "$copy" && xargs -0 rm -f --) || true
+  git clone -q -- "$work/template" "$copy"
   expect="$(head -n 1 "$dir/expect")"
   if ! (cd "$copy" && bash "$dir/apply.sh") > "$work/$name.apply.log" 2>&1; then
     echo "FAIL $name: apply.sh did not run"; sed 's/^/    /' "$work/$name.apply.log"; failed=1; continue
