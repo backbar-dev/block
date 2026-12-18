@@ -1,5 +1,5 @@
-github.com/backbar-dev/label v0.0.0-20261212082440-1e8996715017 h1:n8k+TU/xowkMZwRamJTJidSKVo9N+CJgN7KViXL2azQ=
-github.com/backbar-dev/label v0.0.0-20261212082440-1e8996715017/go.mod h1:VpfLYJjn4pPh10iwPmhZRHvtbwgOm3EVAyityEkphAk=
+github.com/backbar-dev/label v0.5.0 h1:YV/q4259CfscXe7QcR4ek81yA9gng+qUwzOZYB+VFWo=
+github.com/backbar-dev/label v0.5.0/go.mod h1:VpfLYJjn4pPh10iwPmhZRHvtbwgOm3EVAyityEkphAk=
 gopkg.in/check.v1 v0.0.0-20161208181325-20d25e280405 h1:yhCVgyC4o1eVCa2tZl7eS0r+SDo693bJlVdllGtEeKM=
 gopkg.in/check.v1 v0.0.0-20161208181325-20d25e280405/go.mod h1:Co6ibVJAznAaIkqp8huTwlJQCZ016jof/cbN4VW5Yz0=
 gopkg.in/yaml.v3 v3.0.1 h1:fxVm/GzAzEWqLHuvctI91KS9hhNmmWOoWu0XTYJS7CA=
