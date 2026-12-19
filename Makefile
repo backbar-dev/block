@@ -6,7 +6,7 @@ PYTHON ?= python3
 # A build for the checks, kept out of the repository. Hugo empties it first.
 CHECK_DIR ?= $(or $(TMPDIR),/tmp)/site-check-$(notdir $(CURDIR))
 
-.PHONY: doctor serve build access check snippet brands hugo-version
+.PHONY: doctor serve build access check ci snippet brands hugo-version
 
 ## doctor: compare local tools with the versions used for setup.
 doctor:
@@ -29,6 +29,9 @@ check: hugo-version
 	$(PYTHON) scripts/site.py validate
 	$(HUGO) --quiet --environment production --destination "$(CHECK_DIR)" --cleanDestinationDir
 	$(PYTHON) scripts/site.py leaks "$(CHECK_DIR)"
+
+# The CLI calls make ci for apps with backbar.yaml.
+ci: check
 
 ## snippet: print what the server owner adds to the server repo.
 snippet:

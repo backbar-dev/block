@@ -1,0 +1,22 @@
+set -euo pipefail
+make --no-print-directory ci
+python3 - "$CHECK_DIR" <<'PY'
+import hashlib
+import runpy
+import sys
+from pathlib import Path
+
+build = Path(sys.argv[1])
+runner, = build.glob("js/en.search.min.*.js")
+index, = build.glob("search/en.search-data.min.*.json")
+assert not list(build.glob("en.search*"))
+for asset in (runner, index):
+    assert asset.name.split(".")[-2] == hashlib.sha256(asset.read_bytes()).hexdigest()
+assert "/js/" + runner.name in (build / "index.html").read_text()
+assert "/search/" + index.name in runner.read_text()
+
+site = runpy.run_path("scripts/site.py")
+assert site["is_shared"]("/js/" + runner.name)
+assert not site["is_shared"]("/search/" + index.name)
+assert not site["_script_allowed"]("/" + runner.name, False)
+PY
