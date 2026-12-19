@@ -14,7 +14,18 @@
 {{- if hugo.IsProduction }}{{ $coreJs = $coreJs | minify | fingerprint }}{{ end }}
 <script defer src="{{ $coreJs.RelPermalink }}"{{ with $coreJs.Data.Integrity }} integrity="{{ . }}"{{ end }}></script>
 {{- if (site.Params.search.enable | default true) -}}
-  {{- $jsSearch := resources.Get "js/flexsearch.js" | resources.ExecuteAsTemplate (printf "%s.search.js" .Language.Lang) . -}}
+  {{- $searchTemplate := resources.Get "js/flexsearch.js" -}}
+  {{- $searchPath := printf "%s.search.js" .Language.Lang -}}
+  {{- if fileExists "backbar.yaml" -}}
+    {{- $searchPath = printf "js/%s" $searchPath -}}
+    {{- /* Keep Hextra's runner and index generation, changing only the index target. */ -}}
+    {{- $indexTarget := `"%s.search-data.json"` -}}
+    {{- if not (strings.Contains $searchTemplate.Content $indexTarget) -}}
+      {{- errorf "Hextra search runner no longer declares the expected search index target" -}}
+    {{- end -}}
+    {{- $searchTemplate = resources.FromString "js/backbar-flexsearch.js" (replace $searchTemplate.Content $indexTarget `"search/%s.search-data.json"` 1) -}}
+  {{- end -}}
+  {{- $jsSearch := $searchTemplate | resources.ExecuteAsTemplate $searchPath . -}}
   {{- if hugo.IsProduction }}{{ $jsSearch = $jsSearch | minify | fingerprint }}{{ end -}}
   {{- with resources.Get site.Params.search.flexsearch.js -}}
     {{- $flex := . | fingerprint }}
