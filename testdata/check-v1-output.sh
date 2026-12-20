@@ -2,20 +2,22 @@
 # check-v1-output.sh: a site on a version 1 pack is built exactly as before.
 #
 # Version 2 brand packs are an option. A site whose pack is version 1, such
-# as neutral, example or an organisation's own pack, must produce the same
-# HTML and CSS, byte for byte, as the template did before Block learnt to
-# read version 2 (commit 0530bdf). testdata/v1/<pack>.sha256 holds that
-# output's checksums. The fonts under /brands/fonts/ are left out: they are
-# copied from the Label module, whose fonts.css gains faces with each release
-# that no version 1 page downloads.
+# as neutral, example or an organisation's own pack, keeps the HTML and
+# CSS from before Block learnt to read version 2 (0530bdf). The only
+# changes to those bytes are the four corrected "Edit this page" URLs
+# for the two section landings and the two page bundles. The checksums
+# in testdata/v1/<pack>.sha256 include those corrections. The fonts
+# under /brands/fonts/ are left out. They are copied from the Label
+# module, whose fonts.css gains faces with each release that no
+# version 1 page downloads.
 #
 # The same checksums also hold the access labels to their staff wording: a
 # site that leaves readers out of site.yaml, or says readers: staff, must
 # build exactly as before readers: members existed (neutral-staff below).
 #
 #   testdata/check-v1-output.sh              check neutral and example
-#   UPDATE=1 testdata/check-v1-output.sh     rewrite the checksums (only
-#                                            from the commit named above)
+#   UPDATE=1 testdata/check-v1-output.sh     rewrite only from the reference output
+#                                            with the four corrected links
 # scripts/init.sh deletes testdata/, because this tests the template.
 set -euo pipefail
 

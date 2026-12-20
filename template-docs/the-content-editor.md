@@ -24,9 +24,9 @@ named as the commit's author. The push then reaches the
 [site builder](../orchestrator/_index.md) like any other push, and the page
 is live after the next build.
 
-Every page carries an "Edit this page" link at its foot, which opens that
-page in the editor. Images are saved beside the page that shows them, as
-the leak checks require.
+At the foot of a page in a section, "Edit this page" opens that page in
+the editor. Images are saved beside the page that shows them, as the leak
+checks require.
 
 ## Who may edit
 

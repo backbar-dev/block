@@ -5,9 +5,19 @@
   <button class="hb-print" type="button">Print this page</button>
   <button class="hb-copy-page" type="button">Copy a link to this page</button>
   {{- if and hugo.Data.site.cms .File $sec.path }}
-    {{- $rel := strings.TrimPrefix (print $sec.path "/") .File.Dir | strings.TrimSuffix "/" -}}
-    {{- $entry := cond (eq .File.ContentBaseName "index") (print $rel "/index") (print $rel "/" .File.ContentBaseName) | strings.TrimPrefix "/" -}}
-  <a class="hb-edit" href="{{ print "admin/#/collections/" $sec.path "/entries/" $entry | relURL }}">Edit this page</a>
+    {{- $editor := partialCached "hb/editor.html" "editor" -}}
+    {{- $file := path.Join "content" .File.Path -}}
+    {{- $folder := path.Join "content" $sec.path -}}
+    {{- $entry := index $editor.files $file -}}
+    {{- if not $entry -}}
+      {{- with index $editor.folders $folder -}}
+        {{- $slug := strings.TrimPrefix (print $folder "/") $file | strings.TrimSuffix (path.Ext $file) -}}
+        {{- $entry = print . $slug -}}
+      {{- end -}}
+    {{- end -}}
+    {{- with $entry -}}
+  <a class="hb-edit" href="{{ print "admin/#/collections/" . | relURL }}">Edit this page</a>
+    {{- end }}
   {{- end }}
 </div>
 {{- if .IsPage }}
