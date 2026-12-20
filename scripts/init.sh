@@ -48,10 +48,14 @@ preflight() {
     || { echo "init.sh: Run mise run setup to install PyYAML, then run mise exec -- scripts/init.sh." >&2; exit 1; }
 }
 
-if [[ ! -f site.yaml ]]; then
-  echo "init.sh: site.yaml is missing; run this from a copy of the template." >&2
-  exit 1
-fi
+require_template_file() {
+  if [[ ! -f "$1" ]]; then
+    echo "init.sh: $1 is missing; run this from a copy of the template." >&2
+    exit 1
+  fi
+}
+
+require_template_file site.yaml
 if ! grep -q '^slug: example-site$' site.yaml; then
   # site.yaml has been written by an earlier run, whose checks failed.
   echo "init.sh: site.yaml is already set up; running the remaining steps."
@@ -59,6 +63,9 @@ if ! grep -q '^slug: example-site$' site.yaml; then
   finish
   exit 0
 fi
+
+# The first run moves this file. A retry after make check no longer needs it.
+require_template_file docs/README.site.md
 
 slug="" host="" title="" domain="" owner="" repo="" codeowner="" access="" cms="" yes=0
 while [[ $# -gt 0 ]]; do
