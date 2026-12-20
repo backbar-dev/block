@@ -281,9 +281,10 @@ When `cms: true`, the content editor at `/admin` lets people edit pages in
 the browser. Its settings are in `static/admin/config.yml`. Every section in
 `site.yaml` needs a collection there: copy the nearest one and change its
 `name`, `label`, `folder`, `description` and `preview_path`. The
-collection's `name` must be the section's folder name, because each page's
-"Edit this page" link uses it. The description states the section's
-access; for an emergency section, write "Emergency. Staff who have signed
+collection's `folder` must match the section's path under `content/`.
+For a named file, "Edit this page" uses its configured name. For other
+pages it uses the source path within the collection. The description
+states the section's access. For an emergency section, write "Emergency. Staff who have signed
 in can read these pages, and so can anyone who scans a break-glass card for
 this site." For a signed_in section, write "Signed in only. Staff who have
 signed in can read these pages. A computer on the organisation's network

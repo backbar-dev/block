@@ -70,6 +70,8 @@ collections:
   # <<< example
 
   - name: landings
+    media_folder: '.'
+    public_folder: ''
     label: 'Section landing pages'
     description: 'The first page of each section, and the home page.'
     files:

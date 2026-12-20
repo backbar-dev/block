@@ -1,0 +1,15 @@
+{{- /* Decap routes named files by their configured entry name. Folder
+  entries instead use the source path inside the folder, including index. */ -}}
+{{- $config := os.ReadFile "static/admin/config.yml" | resources.FromString "admin/config.yml" | transform.Unmarshal -}}
+{{- $files := dict -}}
+{{- $folders := dict -}}
+{{- range $config.collections -}}
+  {{- $prefix := print .name "/entries/" -}}
+  {{- with .folder -}}
+    {{- $folders = merge $folders (dict (strings.Trim . "/") $prefix) -}}
+  {{- end -}}
+  {{- range .files -}}
+    {{- $files = merge $files (dict (strings.TrimPrefix "/" .file) (print $prefix .name)) -}}
+  {{- end -}}
+{{- end -}}
+{{- return dict "files" $files "folders" $folders -}}

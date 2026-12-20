@@ -1,0 +1,13 @@
+set -euo pipefail
+make --no-print-directory check
+
+check_link() {
+  grep -Fq "href=\"/admin/#/collections/$2\"" "$CHECK_DIR/guidelines/$1" || {
+    echo "Missing editor link for $1"
+    exit 1
+  }
+}
+check_link index.html landings/entries/introduction
+check_link map/index.html guides/entries/map
+check_link harbour/index.html guides/entries/harbour/_index
+check_link harbour/tidepool/index.html guides/entries/harbour/tidepool/index
