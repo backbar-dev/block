@@ -82,6 +82,9 @@ RANK = {"public": 0, "emergency": 1, "protected": 2, "signed_in": 3}
 # The role that only break-glass cards hold, guarding the emergency sections.
 CARD_ROLE = "emergency"
 CARD_ROLE_LABEL = "Emergency access"
+# Declared apps put changing fingerprints under fixed route prefixes.
+# Only the runner is shared. Its JSON follows the site's own access.
+SEARCH_SCRIPT = "/js/en.search.min." if (ROOT / "backbar.yaml").is_file() else "/en.search.min."
 # The theme's files at the site root that every page loads, exactly as
 # Hextra emits them: its style sheet, scripts, logo and icons, and the search
 # scripts (not the search index, en.search-data, which lists every page). A
@@ -105,7 +108,7 @@ SHARED_FILES = (
     "/android-chrome-192x192.png",
     "/android-chrome-512x512.png",
     "/site.webmanifest",
-    "/en.search.min.*",
+    SEARCH_SCRIPT + "*",
     "/en.search-dialog.min.*",
     "/css/handbook.min.*",
     "/js/handbook.min.*",
@@ -1003,7 +1006,7 @@ SCRIPT_FILES = (
     re.compile(r"/js/main\.min\.[0-9a-f]{32,64}\.js"),
     re.compile(r"/js/flexsearch\.bundle\.min\.[0-9a-f]{32,64}\.js"),
     re.compile(r"/js/handbook\.min\.[0-9a-f]{32,64}\.js"),
-    re.compile(r"/en\.search\.min\.[0-9a-f]{32,64}\.js"),
+    re.compile(re.escape(SEARCH_SCRIPT) + r"[0-9a-f]{32,64}\.js"),
     re.compile(r"/en\.search-dialog\.min\.[0-9a-f]{32,64}\.js"),
 )
 ADMIN_SCRIPT_FILES = ("/admin/decap-cms.js", "/admin/hextra-shortcodes.js", "/admin/preview-template.js", "/admin/preview.js")
