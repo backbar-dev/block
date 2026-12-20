@@ -9,7 +9,7 @@ as described below, then run `make check`.
 |---|---|---|---|---|
 | Hextra (theme) | v0.13.0 | `themes/hextra/` | https://github.com/imfing/hextra/releases/tag/v0.13.0 (source tarball SHA-256 `b1ea7893a46f70b922d5c6a5c4daf164d6d1a7d0be162ea8de7e3fc996d91446`) | MIT, `themes/hextra/LICENSE` |
 | FlexSearch (search) | 0.8.143 | `assets/js/flexsearch.bundle.min.js` | npm `flexsearch@0.8.143`, `dist/flexsearch.bundle.min.js` (SHA-256 `433e941a8a573ebb9931fc16fc75266ab6b93f569ac2fb4f3dc66882e0416f4c`) | Apache-2.0, `assets/js/flexsearch.LICENSE` |
-| Decap CMS (content editor) | 3.14.1 | `static/admin/decap-cms.js` | npm `decap-cms@3.14.1`, `dist/decap-cms.js` (SHA-256 `cb3946aa8a5f6750aec9b537719123715c4e1cabe45dc6d50a47c2ce24f01f77`) | MIT, `static/admin/decap-cms.LICENSE`; bundled packages in `static/admin/decap-cms.js.LICENSE.txt` |
+| Decap CMS (content editor) | 3.20.0 | `static/admin/decap-cms.js` | npm `decap-cms@3.20.0`, `dist/decap-cms.js` (SHA-256 `4dee00f3b9dac859ad589cdfe7a821eb38e7f6dc8ffd0da7b21e6a0ef248b4d8`) | MIT, `static/admin/decap-cms.LICENSE`; bundled packages in `static/admin/decap-cms.js.LICENSE.txt` |
 
 The editor's helper scripts in `static/admin/` (`hextra-shortcodes.js`,
 `preview.js`, `preview-template.js`, `preview.css`, `admin.css`) were written
