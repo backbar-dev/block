@@ -87,7 +87,7 @@ command, for example `mise exec -- make serve`.
 | Command | What it does |
 |---|---|
 | `make doctor` | Checks the local tools without installing anything. It saves the results in `doctor.json` and exits with 1 if a check fails. |
-| `make serve` | Shows the site at http://localhost:1313 and rebuilds it as you edit. |
+| `make serve` | Shows the site at http://localhost:1313. If a page in a new folder is missing, [restart the preview](docs/CONTENT.md#previewing). |
 | `make check` | Validates the site settings, builds the site and checks for leaks. Run it before every commit. CI also scans Git history for secrets. |
 | `make access` | Rewrites the settings that follow from `site.yaml`. |
 | `make snippet` | Prints what the server owner adds to the server. |
