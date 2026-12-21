@@ -114,8 +114,8 @@ If you create a page and its parent folder together, the preview may
 return a 404 even after you save the page. Press Control-C in the terminal
 running `make serve`. Run `make serve` again and reload the page.
 
-Run `make check` before every commit to validate the settings, build the
-site and check the output for leaks. CI also scans Git history for secrets.
+Run `make check` before every commit to validate the settings and check
+a temporary build for leaks. CI also scans Git history for secrets.
 
 ## The In short box
 

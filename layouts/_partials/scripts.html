@@ -33,7 +33,8 @@
   {{- end }}
     <script defer src="{{ $jsSearch.RelPermalink }}"{{ with $jsSearch.Data.Integrity }} integrity="{{ . }}"{{ end }}></script>
 {{- end -}}
-{{- $hb := resources.Get "js/handbook.js" -}}
+{{- $options := dict "Declared" (fileExists "backbar.yaml") -}}
+{{- $hb := resources.Get "js/handbook.js" | resources.ExecuteAsTemplate "js/handbook.js" $options -}}
 {{- if site.Params.nativeMenu -}}
   {{- $hb = slice $hb (resources.Get "js/native-menu.js") | resources.Concat "js/handbook.js" -}}
 {{- end -}}

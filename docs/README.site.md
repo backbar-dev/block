@@ -22,7 +22,7 @@ server owner.
 | Command | What it does |
 |---|---|
 | `make serve` | Shows the site at http://localhost:1313. If a page in a new folder is missing, [restart the preview](docs/CONTENT.md#previewing). |
-| `make check` | Validates the site settings, builds the site and checks for leaks. CI also scans Git history for secrets. |
+| `make check` | Validates the site settings and checks a temporary build for leaks. `make build` writes the site to `public/`. CI also scans Git history for secrets. |
 | `make access` | Rewrites the settings that follow from `site.yaml`. |
 | `make snippet` | Prints what the server owner adds to the server. |
 

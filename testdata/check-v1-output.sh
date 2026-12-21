@@ -3,10 +3,11 @@
 #
 # Version 2 brand packs are an option. A site whose pack is version 1, such
 # as neutral, example or an organisation's own pack, keeps the HTML and
-# CSS from before Block learnt to read version 2 (0530bdf). The only
-# changes to those bytes are the four corrected "Edit this page" URLs
-# for the two section landings and the two page bundles. The checksums
-# in testdata/v1/<pack>.sha256 include those corrections. The fonts
+# CSS from before Block learnt to read version 2 (0530bdf), with two
+# corrections. Four "Edit this page" URLs now point to the saved files.
+# The handbook script URL and integrity value on five pages follow the
+# script that clears saved copies on sign-out. The checksums in
+# testdata/v1/<pack>.sha256 include both corrections. The fonts
 # under /brands/fonts/ are left out. They are copied from the Label
 # module, whose fonts.css gains faces with each release that no
 # version 1 page downloads.
@@ -17,7 +18,7 @@
 #
 #   testdata/check-v1-output.sh              check neutral and example
 #   UPDATE=1 testdata/check-v1-output.sh     rewrite only from the reference output
-#                                            with the four corrected links
+#                                            with the corrected links and script fingerprint
 # scripts/init.sh deletes testdata/, because this tests the template.
 set -euo pipefail
 

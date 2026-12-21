@@ -1,4 +1,4 @@
-{{- /* The service worker, served at /sw.js. It keeps a copy of the pages a
+{{- /* The Handbook service worker. It keeps a copy of the pages a
   device opens, so that they still open without a connection, following
   site.yaml's offline settings through data/site.json. It handles requests
   to this site only.
@@ -17,8 +17,13 @@
 'use strict';
 const BUILD = {{ now.Unix }};
 const SITE = {{ dict "access" $d.access "offline" $d.offline "days" $d.offline_days "sections" $sections | jsonify | safeJS }};
-const PAGES = 'hb-pages';
-const ASSETS = 'hb-assets';
+const SCOPE = new URL(self.registration.scope).pathname;
+const PAGES = SCOPE === '/' ? 'hb-pages' : 'hb-sections-pages';
+const ASSETS = SCOPE === '/' ? 'hb-assets' : 'hb-sections-assets';
+// Keep public articles in their own folder so retirement can drop the
+// whole store even while a previous tab finishes a slow download.
+const PUBLIC_FOLDER = SCOPE !== '/' && accessOf(SCOPE) === 'public';
+const ARTICLES = PUBLIC_FOLDER ? 'hb-public' + SCOPE : PAGES;
 const DAY = 24 * 60 * 60 * 1000;
 // Files every page loads, saved so that a saved page still shows properly.
 const ASSET_RE = /^\/(?:css|js|brands|images)\/|^\/[a-z]{2}\.search\.min\.|^\/favicon|^\/apple-touch-icon/;
@@ -43,7 +48,28 @@ self.addEventListener('activate', (event) => {
       await caches.delete(PAGES);
       await caches.delete(ASSETS);
     }
+    // A folder that has become public no longer belongs in the shared gated
+    // store, so copies made while it needed sign-in are removed.
+    if (SITE.offline && SCOPE !== '/') {
+      const gated = await caches.open(PAGES);
+      for (const req of await gated.keys()) {
+        if (accessOf(new URL(req.url).pathname) === 'public') await gated.delete(req);
+      }
+    }
     await self.clients.claim();
+    // A direct link can be the very first visit. Save that public page
+    // without refreshing the tab or disturbing an edit in another window.
+    if (SCOPE !== '/' && SITE.offline) {
+      for (const client of await self.clients.matchAll({ type: 'window' })) {
+        const url = new URL(client.url);
+        if (!url.pathname.startsWith(SCOPE) || accessOf(url.pathname) !== 'public' || !savable(url.pathname)) continue;
+        const request = new Request(url.origin + url.pathname, { redirect: 'error', cache: 'reload' });
+        try {
+          const response = await fetch(request);
+          if (response.ok && response.headers.get('Content-Type')?.includes('text/html')) await save(request, response, '');
+        } catch (e) { /* Keep the last complete copy if the connection dropped. */ }
+      }
+    }
   })());
 });
 
@@ -106,7 +132,7 @@ async function forgetGatedBefore(seconds) {
 // saved. Online, where the copy would stand in for the sign-in page, it is
 // shown only when the mark can be read.
 async function savedCopy(request, gated, online) {
-  const cache = await caches.open(PAGES);
+  const cache = await caches.open(ARTICLES);
   const hit = await cache.match(request, { ignoreSearch: true });
   if (!hit) return null;
   const at = Number(hit.headers.get('X-Saved-At')) || 0;
@@ -125,13 +151,102 @@ async function savedCopy(request, gated, online) {
   return marked(hit, { 'saved-at': at });
 }
 
-async function save(request, response, reader) {
+// A fallback page can arrive with status 200 at an asset URL. Never let
+// that reply replace the stylesheet or script of a working edition.
+function usableAsset(path, response) {
+  if (!response.ok || response.redirected || response.type !== 'basic') return false;
+  const mime = (response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase();
+  if (path.endsWith('.css')) return mime === 'text/css';
+  if (path.endsWith('.js')) return mime === 'text/javascript' || mime === 'application/javascript';
+  return mime !== 'text/html';
+}
+
+// Sign-out as the device's own clock saw it, in milliseconds. The page script
+// writes it into this store before it deletes anything, because a service
+// worker cannot read localStorage. Both sides use the device's clock, so
+// the server's clock and its one-second Date header do not matter. 0 when
+// there is none.
+const SIGNOUT_STORE = 'hb-signout';
+const SIGNOUT_KEY = '/hb-signed-out';
+async function deviceSignedOutAt() {
+  try {
+    const hit = await caches.match(self.location.origin + SIGNOUT_KEY, { cacheName: SIGNOUT_STORE });
+    return hit ? Number(await hit.text()) || 0 : 0;
+  } catch (e) {
+    return 0;
+  }
+}
+
+// start is when the request was sent. A page of a gated folder whose request
+// began no later than a sign-out is never kept.
+async function save(request, response, reader, start) {
   const headers = new Headers(response.headers);
   headers.set('X-Saved-At', String(Date.now()));
   if (reader) headers.set('X-Reader', reader);
-  const body = await response.clone().arrayBuffer();
-  const cache = await caches.open(PAGES);
-  await cache.put(request.url.split('#')[0].split('?')[0], new Response(body, { status: 200, headers }));
+  const [cache, body] = await Promise.all([caches.open(ARTICLES), response.clone().arrayBuffer()]);
+  const illustrations = new Map();
+  if (SCOPE !== '/') {
+    // The page may come from a newer edition than the worker. Honour
+    // a folder opt-out before an in-flight save can undo its cleanup.
+    const html = new TextDecoder().decode(body);
+    if (!/<html\b[^>]*\bdata-offline="true"/i.test(html)) return;
+    if (PUBLIC_FOLDER) await savePageAssets(html, request.url, illustrations);
+  }
+  const url = request.url.split('#')[0].split('?')[0];
+  const commit = async () => {
+    if (PUBLIC_FOLDER) {
+      if (!await caches.has(ARTICLES)) return;
+      const newer = await cache.match(url);
+      if (newer && Number(newer.headers.get('X-Saved-At')) > Number(headers.get('X-Saved-At'))) return;
+      for (const [src, image] of illustrations) await cache.put(src, image);
+    }
+    const gated = !PUBLIC_FOLDER && accessOf(new URL(url).pathname) !== 'public';
+    if (gated && start && await deviceSignedOutAt() >= start) return;
+    await cache.put(url, new Response(body, { status: 200, headers }));
+    // A sign-out may have landed between the check and the write.
+    if (gated && start && await deviceSignedOutAt() >= start) await cache.delete(url);
+  };
+  // Serialize just the comparison and replacement, never the downloads.
+  if (PUBLIC_FOLDER && navigator.locks) return navigator.locks.request('hb:' + url, commit);
+  return commit();
+}
+
+// A Markdown image usually lives beside its article. Keep those files
+// in the folder's store, so opting out also retires the illustrations.
+function folderImage(url) {
+  return PUBLIC_FOLDER && url.origin === self.location.origin && url.pathname.startsWith(SCOPE) &&
+    /\.(?:avif|gif|jpe?g|png|svg|webp)$/i.test(url.pathname);
+}
+
+async function savePageAssets(html, article, illustrations) {
+  // A new edition can point at new CSS and scripts. Keep the previous
+  // readable article until all the new files are available.
+  const files = new Set();
+  for (const tag of html.matchAll(/<(?:link|script|img)\b[^>]*>/gi)) {
+    const path = tag[0].match(/\b(?:href|src)="(\/(?:(?:css|js)\/[^"]+\.(?:css|js)|brands\/[^"]+\.(?:svg|png|webp|jpe?g|css)))"/i);
+    if (path) files.add(path[1]);
+    const src = tag[0].match(/^<img\b[^>]*\ssrc="([^"]+)"/i);
+    if (!src) continue;
+    let url;
+    try { url = new URL(src[1].replace(/&amp;/g, '&'), article); } catch { continue; }
+    if (folderImage(url)) files.add(url.pathname + url.search);
+  }
+  const cache = await caches.open(ASSETS);
+  await Promise.all(Array.from(files, async path => {
+    const illustration = folderImage(new URL(path, article));
+    if (!illustration && HASHED_RE.test(path) && await cache.match(path)) return;
+    const res = await fetch(path, { redirect: 'error', cache: illustration ? 'reload' : 'default' });
+    if (!usableAsset(path, res)) throw new Error(path);
+    if (illustration) {
+      if (!res.headers.get('Content-Type')?.startsWith('image/')) throw new Error(path);
+      // Finish all downloads before replacing any illustration. An
+      // interrupted body can still have a successful status and headers.
+      await res.clone().arrayBuffer();
+      illustrations.set(path, res);
+    } else {
+      await cache.put(path, res);
+    }
+  }));
 }
 
 // The page needs a connection and has not been saved on this device.
@@ -147,9 +262,12 @@ async function page(event) {
   const request = event.request;
   const path = new URL(request.url).pathname;
   const gated = accessOf(path) !== 'public';
+  const start = Date.now();
   let response;
   try {
-    response = await fetch(request);
+    // Go to the origin for the current public edition. Two builds can
+    // share a file size and modification time. Cache Storage owns fallback.
+    response = SCOPE !== '/' && !gated ? await fetch(request, { cache: 'reload' }) : await fetch(request);
   } catch (e) {
     return (await savedCopy(request, gated, false)) || notSaved();
   }
@@ -175,7 +293,7 @@ async function page(event) {
     event.waitUntil(forgetGated());
   }
   if (savable(path) && (!gated || reader === 'person' || reader === 'network')) {
-    event.waitUntil(save(request, response, reader));
+    event.waitUntil(save(request, response, reader, start).catch(() => { /* Keep the last complete copy. */ }));
   }
   return reader ? marked(response, { reader }) : response;
 }
@@ -186,14 +304,15 @@ async function page(event) {
 const HASHED_RE = /\.[0-9a-f]{8,}\.[a-z0-9]+$|_hu_[0-9a-f]{12,16}/;
 async function asset(event) {
   const cache = await caches.open(ASSETS);
-  const hashed = HASHED_RE.test(new URL(event.request.url).pathname);
+  const path = new URL(event.request.url).pathname;
+  const hashed = HASHED_RE.test(path);
   if (hashed) {
     const hit = await cache.match(event.request);
     if (hit) return hit;
   }
   try {
     const response = await fetch(event.request);
-    if (response.ok && response.type === 'basic' && !response.redirected) {
+    if (usableAsset(path, response)) {
       event.waitUntil(cache.put(event.request, response.clone()));
     }
     return response;
@@ -209,8 +328,14 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.startsWith('/admin')) return;
-  if (request.mode === 'navigate') {
+  if (SCOPE === '/' && url.pathname.startsWith('/admin')) return;
+  if (SITE.offline && folderImage(url)) {
+    // Only the page save writes these. An old tab cannot recreate a
+    // retired folder by fetching a lazy image.
+    event.respondWith(fetch(request, { cache: 'reload' }).catch(() =>
+      caches.match(request, { cacheName: ARTICLES })));
+  } else if (request.mode === 'navigate') {
+    if (!url.pathname.startsWith(SCOPE)) return;
     event.respondWith(page(event));
   } else if (SITE.offline && ASSET_RE.test(url.pathname)) {
     event.respondWith(asset(event));

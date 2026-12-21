@@ -107,8 +107,9 @@ onwards, in the server's `apps/auth/auth.caddy`.
   `offline_days`.
 
 The site's Content Security Policy must allow its own service worker:
-`worker-src 'self'`. The service worker runs at `/sw.js`, which follows the
-site's access like the theme's other shared files. It handles requests to
+`worker-src 'self'`. An ordinary static site serves its worker at `/sw.js`.
+A site with a `backbar.yaml` declaration serves `hb-sw.js` inside each
+section folder with offline saving on. The worker handles requests to
 the site itself only and never `/admin`. A gated page still carries the
 gate's `Cache-Control: private, no-cache`; the service worker keeps its own
 copy, separate from the browser's cache, under the rules in `site.yaml`.

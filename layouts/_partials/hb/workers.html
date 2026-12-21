@@ -1,0 +1,15 @@
+{{- /* Declared sites serve the worker within each offline section. A
+  legacy site still uses its original worker URL. */ -}}
+{{- $worker := resources.Get "handbook/worker.js" -}}
+{{- $folders := slice -}}
+{{- if fileExists "backbar.yaml" -}}
+  {{- range where hugo.Data.site.sections "offline" true -}}
+    {{- $script := $worker | resources.ExecuteAsTemplate (path.Join .path "hb-sw.js") $ -}}
+    {{- $script.Publish -}}
+    {{- $folders = $folders | append .path -}}
+  {{- end -}}
+{{- else -}}
+  {{- $script := $worker | resources.ExecuteAsTemplate "sw.js" . -}}
+  {{- $script.Publish -}}
+{{- end -}}
+{{- return $folders -}}

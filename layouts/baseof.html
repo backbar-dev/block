@@ -5,13 +5,16 @@
   element carries what the Handbook script needs to know about the site and
   the page; the service worker adds data-reader and data-saved-at. */ -}}
 {{- $sec := partial "hb/section.html" . -}}
+{{- $declared := fileExists "backbar.yaml" -}}
+{{- $workers := partialCached "hb/workers.html" site.Home -}}
 <!DOCTYPE html>
 <html lang="{{ .Site.Language.Lang }}" dir="ltr"
   data-brand="{{ hugo.Data.site.brand | default "neutral" }}"{{ with partialCached "hb/brand.html" "brand" }}{{ if .v2 }} data-brand-contract="2" data-material="{{ .material }}"{{ end }}{{ end }}
   data-access="{{ $sec.access }}"
   data-section="{{ $sec.path }}"
+  {{- if $declared }} data-offline-folders="{{ delimit $workers " " }}"{{ end }}
   data-site-offline="{{ cond (hugo.Data.site.offline | default false) "true" "false" }}"
-  data-offline="{{ cond (and hugo.Data.site.offline (ne $sec.offline false)) "true" "false" }}"
+  data-offline="{{ cond (and hugo.Data.site.offline (ne $sec.offline false) (or (not $declared) (in $workers $sec.path))) "true" "false" }}"
   data-recent="{{ cond (hugo.Data.site.recently_viewed | default false) "true" "false" }}"
   {{- if .IsPage }} data-kind="page"{{ end }}>
   {{- partial "head.html" . -}}
