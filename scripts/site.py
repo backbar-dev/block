@@ -1595,13 +1595,14 @@ def secret_env(site: dict) -> str:
 
 
 def sites_yaml_entry(site: dict) -> str:
+    slug = json.dumps(site["slug"])
     return "\n".join(
         [
             f"  # {site['title']} at {site_url(site)} (access in the site's site.yaml).",
-            f"  - slug: {site['slug']}",
+            f"  - slug: {slug}",
             f"    repo: https://github.com/{site['repo']}.git",
             f"    branch: {site.get('branch', 'main')}",
-            f"    publish_dir: {site['slug']}",
+            f"    publish_dir: {slug}",
             "    hugo_env: production",
             "    auth:",
             "      token_env: SITES_GIT_TOKEN",

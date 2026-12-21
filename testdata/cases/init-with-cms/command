@@ -2,7 +2,7 @@
 # init.sh with --cms yes: the site's README still describes /admin.
 set -e
 mkdir -p .no-gh && printf '#!/bin/sh\nexit 1\n' > .no-gh/gh && chmod +x .no-gh/gh
-PATH="$PWD/.no-gh:$PATH" bash scripts/init.sh --slug rota-guide --host @ \
+PATH="$PWD/.no-gh:$PATH" bash scripts/init.sh --slug on --host @ \
   --title "Rota guide" --domain example.org --owner example-org --repo rota-guide \
   --codeowner example-person --access public --cms yes --yes
 rm -rf .no-gh
@@ -19,9 +19,14 @@ grep -qF 'Point DNS for example.org at the server' <<< "$snippet"
 python3 - <<'PYTHON'
 import runpy
 
+import yaml
+
 site = runpy.run_path("scripts/site.py")
 config = site["load_site"]()
 assert config["host"] == "@"
+assert config["slug"] == "on"
+entry, = yaml.safe_load(site["sites_yaml_entry"](config))
+assert entry["slug"] == entry["publish_dir"] == "on"
 assert site["resolve"](config, "index.html", "https://example.org/guide/") == "/guide/"
 assert site["resolve"](config, "index.html", "https://other.example.org/guide/") is None
 for host in ("@.example", "two.labels", "*", "https://example.org"):
