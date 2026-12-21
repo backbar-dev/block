@@ -192,7 +192,7 @@ cat > site.yaml <<EOF
 # to decide each section's access.
 
 # The server's name for the site: lower-case letters, digits and hyphens.
-slug: $slug
+slug: "$slug"
 
 # Set host to "@" to serve the domain itself, or to a label for a subdomain.
 host: "$host"

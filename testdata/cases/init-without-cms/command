@@ -3,10 +3,12 @@
 set -e
 # A gh that answers nothing, so that init.sh asks GitHub no questions.
 mkdir -p .no-gh && printf '#!/bin/sh\nexit 1\n' > .no-gh/gh && chmod +x .no-gh/gh
-PATH="$PWD/.no-gh:$PATH" bash scripts/init.sh --slug rota-guide --host rota \
+PATH="$PWD/.no-gh:$PATH" bash scripts/init.sh --slug example-site --host rota \
   --title "Rota guide" --domain example.org --owner example-org --repo rota-guide \
   --codeowner example-person --access public --cms no --yes
 rm -rf .no-gh
+# The plain example slug marks the uninitialised template for both init.sh and the CLI.
+grep -qFx 'slug: "example-site"' site.yaml
 test ! -e static/admin
 grep -q '^# Rota guide$' README.md
 ! grep -q '/admin' README.md
