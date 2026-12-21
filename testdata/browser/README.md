@@ -45,3 +45,19 @@ New sites enable `nativeMenu = true` in the `[params]` table of
 `hugo.toml`. To adopt the same behaviour on an existing site with the
 updated template, set that key and rebuild. Leaving it unset preserves
 the original version 1 output.
+
+For the same starter with a site declaration, check the first direct visit
+to a Guidelines article. The test stops its local server before reopening
+the article and checks that Updates has no worker.
+
+    bash testdata/browser/menu-site.sh /tmp/folder-site declared
+    python3 testdata/browser/test_folder_offline.py /tmp/folder-site/public
+
+`test_folder_signout.py` checks that sign-out removes a folder's saved gated
+pages even from a page no worker controls, that a failed delete leaves the
+sign-out unremembered so the next load tries again, and that a folder that
+becomes public leaves no copy in the gated store. It needs two builds of one
+declared site (one with a `backbar.yaml`), the second with the staff section
+set to `access: public`, both made with `-b http://127.0.0.1:8798/`:
+
+    python3 testdata/browser/test_folder_signout.py /tmp/gated/public /tmp/public/public

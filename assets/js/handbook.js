@@ -245,11 +245,24 @@
   function clearRecent() {
     try { localStorage.removeItem(RECENT_KEY); } catch (e) {}
   }
+  // Resolves true once the gated stores are gone. A page with no controlling
+  // worker, such as the home page, never reaches the worker's own clean-up,
+  // so the stores are deleted here, and the worker is also told to do the same.
   function forgetSaved() {
     clearRecent();
     if (navigator.serviceWorker && navigator.serviceWorker.controller) {
       navigator.serviceWorker.controller.postMessage({ type: 'forget-gated' });
     }
+    if (!window.caches) return Promise.resolve(true);
+    // The worker cannot read localStorage, so the time goes into Cache Storage
+    // first: a save that began before it is dropped by the worker.
+    return caches.open('hb-signout').then(function (c) {
+      return c.put('/hb-signed-out', new Response(String(Date.now())));
+    }).then(function () {
+      return Promise.all(['hb-sections-pages', 'hb-pages'].map(function (name) {
+        return caches.delete(name);
+      }));
+    }).then(function () { return true; }, function () { return false; });
   }
   var reader = root.dataset.reader;
   // The gateway writes vps_signed_out=<unix seconds> when a session ends.
@@ -267,8 +280,12 @@
   var forgotAt = 0;
   try { forgotAt = parseInt(localStorage.getItem(FORGOT_KEY) || '0', 10) || 0; } catch (e) {}
   if (endedAt > forgotAt) {
-    forgetSaved();
-    try { localStorage.setItem(FORGOT_KEY, String(endedAt)); } catch (e) {}
+    // Remember the sign-out only once the copies are gone, so that a failure
+    // is tried again on the next page load.
+    forgetSaved().then(function (done) {
+      if (!done) return;
+      try { localStorage.setItem(FORGOT_KEY, String(endedAt)); } catch (e) {}
+    });
   } else if (reader === 'network' || reader === 'card') {
     clearRecent();
   } else if (reader === 'person' && root.dataset.recent === 'true' && root.dataset.kind === 'page') {
@@ -327,6 +344,48 @@
     note.hidden = false;
   }
 
+  // {{ if .Declared }}
+  async function updateWorkers() {
+    const sw = navigator.serviceWorker;
+    const scopes = root.dataset.offlineFolders.split(' ').filter(Boolean).map(name => '/' + name + '/');
+    const here = '/' + root.dataset.section + '/';
+    let available = scopes.includes(here);
+
+    // Retire the old Handbook root and folders that no longer save pages.
+    // A worker for another application must keep its registration.
+    for (const reg of await sw.getRegistrations()) {
+      const path = new URL(reg.scope).pathname;
+      const script = reg.scope + (path === '/' ? 'sw.js' : 'hb-sw.js');
+      const versions = [reg.installing, reg.waiting, reg.active].filter(Boolean);
+      if (!versions.length || !versions.every(w => w.scriptURL === script)) {
+        if (here === path) available = false;
+      } else if (!scopes.includes(path)) {
+        await reg.unregister();
+      }
+    }
+
+    if (window.caches) {
+      const keys = await caches.keys();
+      const obsolete = ['hb-pages', 'hb-assets'];
+      if (!scopes.length) obsolete.push('hb-sections-pages', 'hb-sections-assets');
+      for (const key of keys) {
+        if (key.startsWith('hb-public/') && !scopes.includes(key.slice('hb-public'.length))) obsolete.push(key);
+      }
+      await Promise.all(keys.filter(k => obsolete.includes(k)).map(k => caches.delete(k)));
+      // The existing sign-out rules use one shared store for gated pages.
+      if (scopes.length && keys.includes('hb-sections-pages')) {
+        const saved = await caches.open('hb-sections-pages');
+        for (const request of await saved.keys()) {
+          const path = new URL(request.url).pathname;
+          if (!scopes.some(scope => path.startsWith(scope))) await saved.delete(request);
+        }
+      }
+    }
+    if (available) await sw.register(here + 'hb-sw.js', { scope: here });
+  }
+  // An offline copy may still describe an older set of folders.
+  if (!savedAt && 'serviceWorker' in navigator) updateWorkers().catch(function () {});
+  // {{ else }}
   if ('serviceWorker' in navigator) {
     if (root.dataset.siteOffline === 'true') {
       navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function () {});
@@ -336,6 +395,7 @@
       if (window.caches) caches.keys().then(function (keys) { keys.forEach(function (k) { if (k.indexOf('hb-') === 0) caches.delete(k); }); });
     }
   }
+  // {{ end }}
 
   showOffline();
   onScroll();

@@ -61,8 +61,10 @@ Recommended: no emergency sections, unless a real situation calls for one.
 
 ## 5. Decide whether devices may keep copies of pages
 
-With offline saving on, a phone or computer keeps a copy of each page it
-opens, so the page still opens without a connection. A staff page saved on
+With offline saving on, a phone or computer can keep copies of pages for
+use without a connection. In a site with a `backbar.yaml` declaration, choose
+which section folders may be saved. The home page and other pages at the
+root need a connection. A staff page saved on
 a personal phone stays readable on that phone for 30 days after the
 person's sign-in lapses (`offline_days`). Signing out clears the copies on
 that device. If someone loses an unlocked phone in that time, whoever finds

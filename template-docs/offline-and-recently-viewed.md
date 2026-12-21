@@ -7,10 +7,15 @@ lastmod: 2026-12-05
 
 Staff often need a page where the signal is poor, such as in a lift, a
 basement or a building with weak Wi-Fi. A site made from the template
-can therefore keep a copy of each page that a device has opened, so that the
-page still opens without a connection. A small script in the browser, called
-a service worker, does the saving. It handles requests to the site itself
-only, and never touches `/admin`.
+can keep copies of pages for use without a connection. An ordinary static
+site can save pages throughout the site. A site with a `backbar.yaml`
+declaration saves pages in the folders of sections with offline saving on.
+Each section has one folder. The home page and other pages at the root need
+a connection. A public page in an offline section can be saved on its first
+visit through a direct link once the page has fully loaded.
+
+A small script in the browser, called a service worker, does the saving.
+It handles requests to the site itself only, and never touches `/admin`.
 
 ## The settings
 
@@ -19,7 +24,7 @@ the author about each setting in turn and records the answer.
 
 | Setting | Default | What it decides |
 |---|---|---|
-| `offline` | on | Whether devices keep a copy of the pages they open |
+| `offline` | on | Whether devices may keep copies of pages for use without a connection |
 | `offline` on a section | on | Whether that section's pages are kept, so a section that changes daily can be left out |
 | `offline_days` | 30 | How long a saved page that needs sign-in is still shown after the reader's sign-in has lapsed, up to 90 days |
 | `recently_viewed` | on | Whether the home page and the phone menu list the pages a signed-in person opened recently on that device |

@@ -88,7 +88,7 @@ command, for example `mise exec -- make serve`.
 |---|---|
 | `make doctor` | Checks the local tools without installing anything. It saves the results in `doctor.json` and exits with 1 if a check fails. |
 | `make serve` | Shows the site at http://localhost:1313. If a page in a new folder is missing, [restart the preview](docs/CONTENT.md#previewing). |
-| `make check` | Validates the site settings, builds the site and checks for leaks. Run it before every commit. CI also scans Git history for secrets. |
+| `make check` | Validates the site settings and checks a temporary build for leaks. Run it before every commit. `make build` writes the site to `public/`. CI also scans Git history for secrets. |
 | `make access` | Rewrites the settings that follow from `site.yaml`. |
 | `make snippet` | Prints what the server owner adds to the server. |
 
@@ -100,7 +100,8 @@ command, for example `mise exec -- make serve`.
 | `content/` | The pages, one folder per section. |
 | `hugo.toml` | Search, the brand module and the theme's options. |
 | `static/admin/` | The content editor and its collections. |
-| `layouts/` | The Handbook layout, which replaces the theme's page templates, and the service worker. |
+| `layouts/` | The Handbook layout, which replaces the theme's page templates. |
+| `assets/handbook/worker.js` | The service worker template. |
 | `assets/css/handbook.css`, `assets/js/handbook.js` | The layout's style sheet and script. |
 | `_vendor/` | The brand pack modules, vendored by `make brands`. Never edited. |
 | `data/site.json` | Generated from `site.yaml` by `make access`. |

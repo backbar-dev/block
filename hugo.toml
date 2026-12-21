@@ -154,16 +154,7 @@ theme = "hextra"
 
 # HTML for every page, and a feed for each section. Hextra's llms.txt output
 # is left out on purpose.
-[outputFormats]
-  # The service worker that saves pages for offline use, built from
-  # layouts/home.serviceworker.js and served at /sw.js.
-  [outputFormats.serviceworker]
-    mediaType = "text/javascript"
-    baseName = "sw"
-    isPlainText = true
-    notAlternative = true
-
 [outputs]
-  home = ["html", "serviceworker"]
+  home = ["html"]
   page = ["html"]
   section = ["html", "rss"]

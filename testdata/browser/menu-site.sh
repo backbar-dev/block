@@ -19,13 +19,41 @@ git clone -q -- . "$site"
   rm .fixture-bin/gh
   rmdir .fixture-bin
   git restore --source=HEAD --staged --worktree content/guidelines
-  python3 - <<'PY'
+  python3 - "${2:-legacy}" <<'PY'
+import sys
 from pathlib import Path
 site = Path("site.yaml")
-site.write_text(site.read_text().replace("sections: []", """sections:
+sections = """sections:
   - path: guidelines
     access: public
-    reason: Public guidance for visitors."""))
+    reason: Public guidance for visitors."""
+if sys.argv[1] == "declared":
+    import yaml
+    parking = Path("content/guidelines/parking")
+    marker = Path("themes/hextra/static/android-chrome-192x192.png")
+    (parking / "sample-marker.png").write_bytes(marker.read_bytes())
+    with (parking / "index.md").open("a") as article:
+        article.write("\n![A sample marker for the fictional car park.](sample-marker.png)\n")
+    sections += """
+  - path: updates
+    access: public
+    reason: Public updates for visitors.
+    offline: false"""
+    updates = Path("content/updates")
+    updates.mkdir()
+    (updates / "_index.md").write_text("---\ntitle: Updates\n---\n")
+    paths = (
+        "/ /guidelines /guidelines/** /updates /updates/** /brands/** /css/** /images/** "
+        "/js/** /search/** /android-chrome-192x192.png /android-chrome-512x512.png "
+        "/apple-touch-icon.png /favicon-16x16.png /favicon-32x32.png /favicon.ico "
+        "/favicon.svg /robots.txt /site.webmanifest /sitemap.xml"
+    )
+    Path("backbar.yaml").write_text(yaml.safe_dump({
+        "backbar": 1, "name": "menu-test", "title": "Menu test",
+        "site": {"health": {"path": "/"}}, "data": {"class": "none"},
+        "routes": [{"path": path, "methods": ["GET"], "who": "public"} for path in paths.split()],
+    }, sort_keys=False))
+site.write_text(site.read_text().replace("sections: []", sections))
 PY
   make access check build
 )
