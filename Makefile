@@ -3,6 +3,12 @@
 
 HUGO ?= hugo
 PYTHON ?= python3
+
+# A source archive has no commit dates. Let Hugo use the dates in each page.
+ifeq ($(wildcard .git),)
+export HUGO_ENABLEGITINFO ?= false
+endif
+
 # A build for the checks, kept out of the repository. Hugo empties it first.
 CHECK_DIR ?= $(or $(TMPDIR),/tmp)/site-check-$(notdir $(CURDIR))
 

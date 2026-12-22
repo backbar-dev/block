@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # init.sh with --cms no: the site's README no longer describes /admin.
-set -e
+set -eo pipefail
 # A gh that answers nothing, so that init.sh asks GitHub no questions.
 mkdir -p .no-gh && printf '#!/bin/sh\nexit 1\n' > .no-gh/gh && chmod +x .no-gh/gh
 PATH="$PWD/.no-gh:$PATH" bash scripts/init.sh --slug example-site --host rota \
@@ -18,3 +18,11 @@ grep -qFx 'baseURL = "https://rota.example.org/"' hugo.toml
 snippet=$(python3 scripts/site.py snippet)
 grep -qFx 'rota.{$DOMAIN} {' <<< "$snippet"
 grep -qF 'Point DNS for rota.example.org at the server' <<< "$snippet"
+
+# Move the site source to an ordinary host without its Git history.
+archive="$CHECK_DIR.source"
+mkdir "$archive"
+tar --exclude=.git -cf - . | tar -C "$archive" -xf -
+test ! -e "$archive/.git"
+make --no-print-directory -C "$archive" check build
+test -s "$archive/public/index.html"
