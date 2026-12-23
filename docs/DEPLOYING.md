@@ -5,6 +5,9 @@
 You can preview a site on your computer with `make serve` and check it
 with `make check` while you arrange hosting.
 
+For an existing site that anyone can read, see
+[Moving a public site to a static host](#moving-a-public-site-to-a-static-host).
+
 Ask the server owner whether the server builds Block sites on push.
 If you want to edit pages in the browser, ask whether the server also
 provides the content editor service. A fresh Theatre checkout includes
@@ -124,3 +127,37 @@ section that has become protected is still served without sign-in, so the
 author should not add confidential pages to it until the server owner has
 confirmed the change. A new emergency section opens to cards only once the
 server owner has applied the change and made the cards.
+
+## Moving a public site to a static host
+
+Use these steps only if the site and **every** section in `site.yaml`
+already have `access: public` and the site has `cms: false`. Check that
+everything you plan to publish can be read by anyone. A static host alone
+cannot check who may read a page or run the browser editor. If you need
+either feature, stop here and arrange hosting with the server owner.
+
+1. Get a complete copy of the existing site's source, including the
+   theme, `_vendor/`, pages and images. Keep it private. Work in a fresh
+   folder and leave the old site running. Do not run `scripts/init.sh`
+   again. It replaces pages.
+2. Keep the same address and page paths if you can. If the address changes,
+   set `host` and `domain` in `site.yaml`. For `guide.example.org` use
+   `host: guide` and `domain: example.org`. Arrange redirects from the old
+   links with whoever runs the old host.
+3. Use Make, the Hugo version in `.hugo-version` and Python 3 with the
+   PyYAML version in `requirements.txt`. From the site folder run
+   `make access check build`. If a check fails, leave the old site in
+   place. If Hugo needs Git history in an older copy, use a full clone
+   of the site's repository.
+4. On an HTTPS host that serves `index.html` in each folder, put the
+   **contents of `public/`** at the root of the site. Stage the whole
+   build together. A page can open with its pictures missing if you
+   publish it before the images arrive.
+5. Use the new host's preview to check the home page, a direct link to
+   an existing page and its pictures. Only then ask whoever manages DNS
+   to point the address at the new host. Check the old links again.
+6. To update the site, edit a page in `content/`, repeat the build and
+   publish the new edition. Open the same link and check the change.
+   If the section saves pages offline, let the page and its pictures
+   finish loading online. Reopen it offline. A new address needs its own
+   online visit on each device.
