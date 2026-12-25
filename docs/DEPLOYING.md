@@ -33,6 +33,21 @@ It leaves the server unchanged.
    the people who should edit the site. For emergency sections, also say
    where each card will be kept.
 
+### Checking a published change
+
+Once the server builds the site on push, check each published change
+in a new private browser window. Open the page online at the full address
+your readers use, including any path before the section name. For
+example, a handbook under `/handbook/` might serve the
+[parking page](CONTENT.md#a-page) at
+`https://example.org/handbook/guidelines/parking/`. Sign in if required
+and look for the exact sentence you changed.
+
+If you still see the previous wording, check the site's last build at
+`https://hooks.<domain>/status` or ask the server owner to check it.
+Look for `success` and a commit that includes your change. An earlier
+build can still show success while your change is waiting.
+
 ## The server owner
 
 `make snippet` prints each value and command below for this site. In the
