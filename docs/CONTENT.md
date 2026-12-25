@@ -34,6 +34,22 @@ Visitors can park in the basement car park from 7 am to 7 pm.
 The page's address follows its folder: the page above is served at
 `/guidelines/parking/`.
 
+### Bringing a public page into an existing site
+
+Check `site.yaml` on both sites. The original section and the destination
+must both be public for these steps. Copy the whole page folder into the
+destination section. Keep the existing site settings. If the folder name
+is taken, choose a new name and update the links to the page.
+
+Run `make check` and [preview the page](#previewing). Open a link to a
+heading on a phone and check the pictures. Follow each link in the text.
+Check that the destination gives the instructions the reader needs.
+
+Two sites can use `/guidelines/launch/` for different instructions. If the
+reader needs the original instructions, copy that public page under an
+unused name and change the link. If an address changes, [keep printed
+links working](DEPLOYING.md#moving-a-public-site-to-a-static-host).
+
 ## A section
 
 A section is a folder directly under `content/` with an `_index.md`, which
