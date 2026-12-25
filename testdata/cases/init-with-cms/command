@@ -2,10 +2,13 @@
 # init.sh with --cms yes: the site's README still describes /admin.
 set -e
 mkdir -p .no-gh && printf '#!/bin/sh\nexit 1\n' > .no-gh/gh && chmod +x .no-gh/gh
+# Keep a register the site author has already started.
+printf 'schema: 1\ncomponent: Rota guide\n' > capabilities.yaml
 PATH="$PWD/.no-gh:$PATH" bash scripts/init.sh --slug on --host @ \
   --title "Rota guide" --domain example.org --owner example-org --repo rota-guide \
   --codeowner example-person --access public --cms yes --yes
 rm -rf .no-gh
+printf 'schema: 1\ncomponent: Rota guide\n' | cmp - capabilities.yaml
 test -d static/admin
 grep -q '^# Rota guide$' README.md
 grep -qF 'open `/admin` on the site and sign in' README.md
