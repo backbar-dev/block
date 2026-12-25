@@ -159,9 +159,10 @@ either feature, stop here and arrange hosting with the server owner.
    the files in a folder such as `/handbook/`, the browser still looks
    for styles and pictures at the root. Keep the current address if you
    can. For `guide.example.org`, set `host: guide` and `domain: example.org`
-   in `site.yaml`. If a page moves, ask the old host to redirect its
-   address to the new one before the switch. Keep the redirect in place
-   for printed links.
+   in `site.yaml`. If a page moves within the same domain, set up the
+   redirect on the new host before the switch. If the domain changes,
+   keep the old domain serving redirects. Keep the original heading IDs
+   so printed links still open at the right place.
 3. Use Make, the Hugo version in `.hugo-version` and Python 3 with the
    PyYAML version in `requirements.txt`. From the site folder run
    `make access check build`. If a check fails, leave the old site in
