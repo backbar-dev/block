@@ -159,6 +159,13 @@ if [[ $yes -ne 1 ]]; then
 fi
 
 # Files that belong to the template, not to a site.
+# Drop only the shipped file. An author may already have written their own.
+# Refresh this ID with git hash-object capabilities.yaml when it changes.
+if [[ -f capabilities.yaml && ! -L capabilities.yaml &&
+      "$(git hash-object capabilities.yaml)" == 6c9437a0767928bacff71b33a775e7e39b9420a8 ]]; then
+  git rm -q --ignore-unmatch -- capabilities.yaml
+  rm -f -- capabilities.yaml
+fi
 git rm -rq --ignore-unmatch testdata .github/workflows/template-selftest.yml STRINGS.md
 rm -rf testdata .github/workflows/template-selftest.yml STRINGS.md
 

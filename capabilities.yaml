@@ -1,0 +1,22 @@
+schema: 1
+component: Block
+slug: block
+
+capabilities:
+  - id: block.static-site-build
+    name: Static site build
+    kind: capability
+    summary: Running make build turns Markdown pages into a static site in the public folder.
+    aka: [Hugo, static HTML, export a website, move a handbook to another host]
+    code: [Makefile]
+    tests: [testdata/cases/init-without-cms/command]
+    docs: [README.md, docs/DEPLOYING.md]
+
+  - id: block.handbook-links
+    name: Links to handbook pages and headings
+    kind: capability
+    summary: Readers can copy a link to a handbook page or share a link directly to a heading.
+    aka: [deep link, heading anchor, share a section, printed handbook link]
+    code: [assets/js/handbook.js, layouts/_partials/hb/page-end.html]
+    tests: [testdata/browser/test.py]
+    docs: [docs/CONTENT.md, docs/DEPLOYING.md]
