@@ -155,10 +155,13 @@ either feature, stop here and arrange hosting with the server owner.
    theme, `_vendor/`, pages and images. Keep it private. Work in a fresh
    folder and leave the old site running. Do not run `scripts/init.sh`
    again. It replaces pages.
-2. Keep the same address and page paths if you can. If the address changes,
-   set `host` and `domain` in `site.yaml`. For `guide.example.org` use
-   `host: guide` and `domain: example.org`. Arrange redirects from the old
-   links with whoever runs the old host.
+2. Use a whole site address such as `guide.example.org/`. If you put
+   the files in a folder such as `/handbook/`, the browser still looks
+   for styles and pictures at the root. Keep the current address if you
+   can. For `guide.example.org`, set `host: guide` and `domain: example.org`
+   in `site.yaml`. If a page moves, ask the old host to redirect its
+   address to the new one before the switch. Keep the redirect in place
+   for printed links.
 3. Use Make, the Hugo version in `.hugo-version` and Python 3 with the
    PyYAML version in `requirements.txt`. From the site folder run
    `make access check build`. If a check fails, leave the old site in
@@ -170,7 +173,9 @@ either feature, stop here and arrange hosting with the server owner.
    publish it before the images arrive.
 5. Use the new host's preview to check the home page, a direct link to
    an existing page and its pictures. Only then ask whoever manages DNS
-   to point the address at the new host. Check the old links again.
+   to point the address at the new host. Check an old link to a heading.
+   For example, if `/handbook/return/` now leads to `/return/`, open
+   `/handbook/return/#map` and check that the map still appears.
 6. To update the site, edit a page in `content/`, repeat the build and
    publish the new edition. Open the same link and check the change.
    If the section saves pages offline, let the page and its pictures
