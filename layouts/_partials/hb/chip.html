@@ -1,10 +1,5 @@
-{{- /* The access label for a section, from its access: (dict "access" "…").
-  The staff wording was approved on 2026-12-04, apart from signed_in's, which
-  is proposed. A site whose site.yaml says readers: members (a club or a
-  community group) uses the member wording instead, which the owner approved on
-  2026-12-07 (STRINGS.md). A site that leaves readers out is built exactly as before.
-  No label is drawn on a site that is public throughout
-  (hb/labels-shown.html). */ -}}
+{{- /* Use member or staff wording from site.yaml. A public-only site shows no
+  labels (hb/labels-shown.html). */ -}}
 {{- $a := .access -}}
 {{- if not (partialCached "hb/labels-shown.html" "labels-shown") }}{{ $a = "" }}{{ end -}}
 {{- if eq hugo.Data.site.readers "members" -}}
